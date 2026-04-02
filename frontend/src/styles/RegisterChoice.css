@@ -1,0 +1,238 @@
+.choice-container {
+  min-height: 100vh;
+  background: var(--bg, #0a0c0f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 24px 60px;
+}
+
+.choice-card {
+  max-width: 1100px;
+  width: 100%;
+  background: var(--surface, #111318);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.07));
+  border-radius: 32px;
+  padding: 48px 40px;
+  animation: fadeUp 0.5s ease;
+}
+
+.choice-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.choice-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-display, 'Syne', sans-serif);
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin-bottom: 24px;
+  color: var(--text, #f0f2f5);
+}
+
+.choice-logo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent, #47c8ff);
+  display: inline-block;
+}
+
+.choice-header h1 {
+  font-family: var(--font-display, 'Syne', sans-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text, #f0f2f5);
+}
+
+.choice-header p {
+  color: var(--text-dim, #9ca3af);
+  font-size: 0.9375rem;
+}
+
+.choice-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+.choice-option {
+  background: var(--bg, #0a0c0f);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.07));
+  border-radius: 24px;
+  padding: 32px 28px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.choice-option:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent, #47c8ff);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.choice-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.choice-option h2 {
+  font-family: var(--font-display, 'Syne', sans-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--text, #f0f2f5);
+}
+
+.choice-option p {
+  color: var(--text-dim, #9ca3af);
+  font-size: 0.875rem;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.choice-features {
+  list-style: none;
+  margin-bottom: 32px;
+  text-align: left;
+  display: inline-block;
+}
+
+.choice-features li {
+  color: var(--text-dim, #9ca3af);
+  font-size: 0.8125rem;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.choice-btn {
+  width: 100%;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  border: none;
+}
+
+.traveler-btn {
+  background: transparent;
+  border: 1px solid var(--accent, #47c8ff);
+  color: var(--accent, #47c8ff);
+}
+
+.traveler-btn:hover {
+  background: rgba(71, 200, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.rider-btn {
+  background: var(--accent, #47c8ff);
+  color: #0a0c0f;
+}
+
+.rider-btn:hover {
+  background: #3ab3e6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(71, 200, 255, 0.25);
+}
+
+.choice-footer {
+  text-align: center;
+  border-top: 1px solid var(--border, rgba(255, 255, 255, 0.07));
+  padding-top: 32px;
+}
+
+.choice-footer p {
+  color: var(--text-dim, #9ca3af);
+  font-size: 0.875rem;
+  margin-bottom: 12px;
+}
+
+.choice-footer span {
+  color: var(--accent, #47c8ff);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.choice-footer span:hover {
+  text-decoration: underline;
+}
+
+.back-link {
+  cursor: pointer;
+  font-size: 0.8125rem !important;
+  margin-top: 8px;
+}
+
+.back-link:hover {
+  color: var(--text, #f0f2f5);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .choice-card {
+    padding: 32px 24px;
+  }
+  
+  .choice-options {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  
+  .choice-option {
+    padding: 28px 24px;
+  }
+  
+  .choice-icon {
+    font-size: 3rem;
+  }
+  
+  .choice-option h2 {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .choice-container {
+    padding: 80px 16px 40px;
+  }
+  
+  .choice-card {
+    padding: 24px 20px;
+  }
+  
+  .choice-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .choice-option {
+    padding: 24px 20px;
+  }
+  
+  .choice-features li {
+    font-size: 0.75rem;
+  }
+}

@@ -1,0 +1,10 @@
+npm create vite@latest frontend -- --template react
+cd frontend
+npm install react-router-dom
+npm run dev
+
+mkdir backend
+cd backend
+npm init -y
+npm install express pg bcrypt jsonwebtoken cors dotenv
+npm install -D nodemon
