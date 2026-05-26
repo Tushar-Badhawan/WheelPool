@@ -2,7 +2,7 @@ const pool = require('../config/database');
 
 class RideModel {
   async create(data) {
-    const { driverId, fromAddress, fromLat, fromLng, toAddress, toLat, toLng, dateTime, availableSeats, pricePerSeat, genderPreference } = data;
+    const { driverId, fromAddress, fromLat=0, fromLng=0, toAddress, toLat=0, toLng=0, dateTime, availableSeats, pricePerSeat, genderPreference } = data;
     
     const query = `
       INSERT INTO rides (driver_id, from_address, from_lat, from_lng, to_address, to_lat, to_lng, date_time, available_seats, price_per_seat, gender_preference)
@@ -29,55 +29,50 @@ class RideModel {
   }
   
   async findById(rideId) {
-    const query = `
+    // First get the ride details
+    const rideQuery = `
       SELECT 
         r.*,
         u.username as driver_username,
         u.rating as driver_rating,
-        u.phone as driver_phone,
-        COALESCE(
-          (
-            SELECT json_agg(
-              json_build_object(
-                'userId', rr.user_id,
-                'status', rr.status,
-                'created_at', rr.created_at
-              )
-            )
-            FROM ride_requests rr
-            WHERE rr.ride_id = r.id
-          ),
-          '[]'::json
-        ) as requests,
-        COALESCE(
-          (
-            SELECT json_agg(
-              json_build_object(
-                'id', p.id,
-                'username', p.username,
-                'rating', p.rating
-              )
-            )
-            FROM ride_passengers rp
-            JOIN users p ON rp.user_id = p.id
-            WHERE rp.ride_id = r.id
-          ),
-          '[]'::json
-        ) as passengers
+        u.phone as driver_phone
       FROM rides r
       JOIN users u ON r.driver_id = u.id
       WHERE r.id = $1
-      GROUP BY r.id, u.id
     `;
     
-    const result = await pool.query(query, [rideId]);
-    if (result.rows.length === 0) {
+    const rideResult = await pool.query(rideQuery, [rideId]);
+    
+    if (rideResult.rows.length === 0) {
       return null;
     }
     
-    const ride = result.rows[0];
-    if (!ride.requests) ride.requests = [];
-    if (!ride.passengers) ride.passengers = [];
+    const ride = rideResult.rows[0];
+    
+    // Get requests separately
+    const requestsQuery = `
+      SELECT 
+        user_id as "userId",
+        status,
+        created_at as "created_at"
+      FROM ride_requests
+      WHERE ride_id = $1
+    `;
+    const requestsResult = await pool.query(requestsQuery, [rideId]);
+    ride.requests = requestsResult.rows;
+    
+    // Get passengers separately
+    const passengersQuery = `
+      SELECT 
+        p.id,
+        p.username,
+        p.rating
+      FROM ride_passengers rp
+      JOIN users p ON rp.user_id = p.id
+      WHERE rp.ride_id = $1
+    `;
+    const passengersResult = await pool.query(passengersQuery, [rideId]);
+    ride.passengers = passengersResult.rows;
     
     return ride;
   }

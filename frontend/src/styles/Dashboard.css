@@ -625,3 +625,183 @@
     white-space: nowrap;
   }
 }
+
+/* Request Card Styles */
+.request-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #f59e0b;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.request-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.request-badge {
+  background: #fef3c7;
+  color: #d97706;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.request-time {
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+.request-route {
+  background: #f9fafb;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.request-location {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.location-icon {
+  font-size: 1.5rem;
+}
+
+.location-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.location-label {
+  font-size: 0.7rem;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.location-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.9rem;
+}
+
+.route-arrow {
+  color: #9ca3af;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.passenger-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f3f4f6;
+  padding: 6px 12px;
+  border-radius: 20px;
+  width: fit-content;
+  margin-bottom: 16px;
+}
+
+.passenger-icon {
+  font-size: 0.9rem;
+}
+
+.passenger-id {
+  color: #4b5563;
+  font-size: 0.75rem;
+  font-family: monospace;
+}
+
+.request-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.accept-request-btn {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1;
+  transition: all 0.2s;
+}
+
+.accept-request-btn:hover {
+  background: #059669;
+  transform: scale(1.02);
+}
+
+.reject-request-btn {
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1;
+  transition: all 0.2s;
+}
+
+.reject-request-btn:hover {
+  background: #dc2626;
+  transform: scale(1.02);
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+}
+
+.empty-subtext {
+  color: #6b7280;
+  font-size: 0.8rem;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .request-route {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .route-arrow {
+    transform: rotate(90deg);
+  }
+  
+  .request-location {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .request-actions {
+    flex-direction: column;
+  }
+  
+  .accept-request-btn,
+  .reject-request-btn {
+    width: 100%;
+  }
+}

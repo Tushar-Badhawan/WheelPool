@@ -3,6 +3,18 @@ import { useNavigate } from 'react-router-dom'
 import { getActiveRides, getMyRides, createRide, requestRide, getRideById, acceptRequest, rejectRequest } from '../services/api'
 import '../styles/Dashboard.css'
 
+// Fixed locations
+const FIXED_LOCATIONS = [
+  { id: 1, name: "Kargi Chowk", lat: 30.3285, lng: 78.0325 },
+  { id: 2, name: "Graphic Era Hill University", lat: 30.3292, lng: 78.0320 },
+  { id: 3, name: "Race Course", lat: 30.3250, lng: 78.0400 },
+  { id: 4, name: "Clock Tower", lat: 30.3270, lng: 78.0350 },
+  { id: 5, name: "Clement Town", lat: 30.3170, lng: 78.0450 },
+  { id: 6, name: "Ballupur Chowk", lat: 30.3350, lng: 78.0380 },
+  { id: 7, name: "ISBT Dehradun", lat: 30.3450, lng: 78.0300 },
+  { id: 8, name: "Railway Station", lat: 30.3150, lng: 78.0500 }
+]
+
 export default function Dashboard({ user, onLogout }) {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('available')
@@ -31,8 +43,11 @@ export default function Dashboard({ user, onLogout }) {
         setUserRides(response.data)
       }
       else if (activeTab === 'requests' && user?.user_type === 'rider') {
+        console.log('=== Fetching requests for rider ===');
+        
         const myRidesResponse = await getMyRides()
         const riderRides = myRidesResponse.data
+        console.log('My rides:', riderRides);
         
         if (riderRides.length === 0) {
           setPendingRequests([])
@@ -44,14 +59,26 @@ export default function Dashboard({ user, onLogout }) {
         
         for (const ride of riderRides) {
           try {
-            const rideDetails = await getRideById(ride.id)
+            const rideDetailsResponse = await getRideById(ride.id)
+            const rideDetails = rideDetailsResponse.data
             
-            if (rideDetails.requests && Array.isArray(rideDetails.requests) && rideDetails.requests.length > 0) {
-              const pendingReqs = rideDetails.requests.filter(req => req.status === 'pending')
+            console.log(`Ride ${ride.id} details:`, rideDetails);
+            console.log(`Requests object:`, rideDetails.requests);
+            
+            if (rideDetails.requests) {
+              let requestsArray = [];
+              if (Array.isArray(rideDetails.requests)) {
+                requestsArray = rideDetails.requests;
+              } else {
+                requestsArray = [rideDetails.requests];
+              }
+              
+              const pendingReqs = requestsArray.filter(req => req.status === 'pending')
+              console.log(`Found ${pendingReqs.length} pending requests`);
               
               pendingReqs.forEach(req => {
                 allRequests.push({
-                  id: req.id || req.userId,
+                  id: req.userId,
                   userId: req.userId,
                   status: req.status,
                   createdAt: req.created_at,
@@ -67,6 +94,7 @@ export default function Dashboard({ user, onLogout }) {
           }
         }
         
+        console.log('All pending requests:', allRequests);
         setPendingRequests(allRequests)
       }
     } catch (error) {
@@ -131,12 +159,8 @@ export default function Dashboard({ user, onLogout }) {
 
   const PostRideForm = () => {
     const [formData, setFormData] = useState({
-      fromAddress: '',
-      fromLat: '',
-      fromLng: '',
-      toAddress: '',
-      toLat: '',
-      toLng: '',
+      fromLocationId: '',
+      toLocationId: '',
       dateTime: '',
       availableSeats: '',
       pricePerSeat: '',
@@ -148,15 +172,21 @@ export default function Dashboard({ user, onLogout }) {
       e.preventDefault()
       setPosting(true)
       
+      const fromLocation = FIXED_LOCATIONS.find(loc => loc.id === parseInt(formData.fromLocationId))
+      const toLocation = FIXED_LOCATIONS.find(loc => loc.id === parseInt(formData.toLocationId))
+      
       try {
         await handleCreateRide({
-          ...formData,
-          fromLat: parseFloat(formData.fromLat),
-          fromLng: parseFloat(formData.fromLng),
-          toLat: parseFloat(formData.toLat),
-          toLng: parseFloat(formData.toLng),
+          fromAddress: fromLocation.name,
+          fromLat: fromLocation.lat,
+          fromLng: fromLocation.lng,
+          toAddress: toLocation.name,
+          toLat: toLocation.lat,
+          toLng: toLocation.lng,
+          dateTime: formData.dateTime,
           availableSeats: parseInt(formData.availableSeats),
-          pricePerSeat: parseFloat(formData.pricePerSeat)
+          pricePerSeat: parseFloat(formData.pricePerSeat),
+          genderPreference: formData.genderPreference
         })
       } finally {
         setPosting(false)
@@ -169,73 +199,37 @@ export default function Dashboard({ user, onLogout }) {
           <h3>Post a New Ride</h3>
           <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label>From</label>
-              <input 
-                type="text" 
-                placeholder="Starting location" 
-                value={formData.fromAddress}
-                onChange={(e) => setFormData({...formData, fromAddress: e.target.value})}
-                required 
-              />
+              <label>From Location</label>
+              <select
+                value={formData.fromLocationId}
+                onChange={(e) => setFormData({...formData, fromLocationId: e.target.value})}
+                required
+              >
+                <option value="">Select starting location</option>
+                {FIXED_LOCATIONS.map(location => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label>From Latitude</label>
-                <input 
-                  type="number" 
-                  step="any" 
-                  placeholder="e.g., 40.7128"
-                  value={formData.fromLat}
-                  onChange={(e) => setFormData({...formData, fromLat: e.target.value})}
-                  required 
-                />
-              </div>
-              <div className="form-group">
-                <label>From Longitude</label>
-                <input 
-                  type="number" 
-                  step="any" 
-                  placeholder="e.g., -74.0060"
-                  value={formData.fromLng}
-                  onChange={(e) => setFormData({...formData, fromLng: e.target.value})}
-                  required 
-                />
-              </div>
-            </div>
+            
             <div className="form-group">
-              <label>To</label>
-              <input 
-                type="text" 
-                placeholder="Destination" 
-                value={formData.toAddress}
-                onChange={(e) => setFormData({...formData, toAddress: e.target.value})}
-                required 
-              />
+              <label>To Location</label>
+              <select
+                value={formData.toLocationId}
+                onChange={(e) => setFormData({...formData, toLocationId: e.target.value})}
+                required
+              >
+                <option value="">Select destination</option>
+                {FIXED_LOCATIONS.map(location => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label>To Latitude</label>
-                <input 
-                  type="number" 
-                  step="any" 
-                  placeholder="e.g., 42.3601"
-                  value={formData.toLat}
-                  onChange={(e) => setFormData({...formData, toLat: e.target.value})}
-                  required 
-                />
-              </div>
-              <div className="form-group">
-                <label>To Longitude</label>
-                <input 
-                  type="number" 
-                  step="any" 
-                  placeholder="e.g., -71.0589"
-                  value={formData.toLng}
-                  onChange={(e) => setFormData({...formData, toLng: e.target.value})}
-                  required 
-                />
-              </div>
-            </div>
+            
             <div className="form-row">
               <div className="form-group">
                 <label>Date & Time</label>
@@ -258,6 +252,7 @@ export default function Dashboard({ user, onLogout }) {
                 />
               </div>
             </div>
+            
             <div className="form-row">
               <div className="form-group">
                 <label>Price per Seat (₹)</label>
@@ -280,6 +275,7 @@ export default function Dashboard({ user, onLogout }) {
                 </select>
               </div>
             </div>
+            
             <div className="modal-buttons">
               <button type="button" className="btn-secondary" onClick={() => setShowPostRide(false)}>
                 Cancel
@@ -482,31 +478,55 @@ export default function Dashboard({ user, onLogout }) {
               <div className="loading-spinner">Loading requests...</div>
             ) : pendingRequests.length === 0 ? (
               <div className="empty-state">
+                <div className="empty-icon">📭</div>
                 <p>No pending requests for your rides.</p>
+                <p className="empty-subtext">When travelers request to join, they'll appear here.</p>
               </div>
             ) : (
-              pendingRequests.map(request => (
-                <div key={request.id} className="ride-card request-card">
-                  <div className="ride-header">
-                    <h4>{request.rideFrom} → {request.rideTo}</h4>
-                    <span className="status-badge pending">Pending</span>
+              pendingRequests.map((request, index) => (
+                <div key={index} className="request-card">
+                  <div className="request-header">
+                    <span className="request-badge">🕐 Pending Request</span>
+                    <span className="request-time">
+                      {new Date(request.createdAt || request.rideTime).toLocaleString()}
+                    </span>
                   </div>
-                  <div className="ride-details">
-                    <span>⏰ {new Date(request.rideTime).toLocaleString()}</span>
-                    <span>👤 Passenger ID: {request.userId.substring(0, 8)}...</span>
+                  
+                  <div className="request-route">
+                    <div className="request-location">
+                      <span className="location-icon">📍</span>
+                      <div className="location-text">
+                        <span className="location-label">FROM</span>
+                        <span className="location-name">{request.rideFrom}</span>
+                      </div>
+                    </div>
+                    <div className="route-arrow">→</div>
+                    <div className="request-location">
+                      <span className="location-icon">🏁</span>
+                      <div className="location-text">
+                        <span className="location-label">TO</span>
+                        <span className="location-name">{request.rideTo}</span>
+                      </div>
+                    </div>
                   </div>
+                  
+                  <div className="passenger-info">
+                    <span className="passenger-icon">👤</span>
+                    <span className="passenger-id">Passenger ID: {request.userId.substring(0, 12)}...</span>
+                  </div>
+                  
                   <div className="request-actions">
                     <button 
-                      className="accept-btn"
+                      className="accept-request-btn"
                       onClick={() => handleAcceptRequest(request.rideId, request.userId)}
                     >
-                      Accept
+                      ✓ Accept Request
                     </button>
                     <button 
-                      className="reject-btn"
+                      className="reject-request-btn"
                       onClick={() => handleRejectRequest(request.rideId, request.userId)}
                     >
-                      Reject
+                      ✗ Decline
                     </button>
                   </div>
                 </div>

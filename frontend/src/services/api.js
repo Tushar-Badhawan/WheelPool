@@ -31,7 +31,11 @@ export const requestRide = (rideId) => api.post(`/rides/${rideId}/request`);
 export const acceptRequest = (rideId, userId) => api.put(`/rides/${rideId}/requests/${userId}/accept`);
 export const rejectRequest = (rideId, userId) => api.put(`/rides/${rideId}/requests/${userId}/reject`);
 export const cancelRequest = (rideId) => api.delete(`/rides/${rideId}/request`);
-export const getMyRides = () => api.get('/rides/my/rides');
+export const getMyRides = async () => {
+  const response = await api.get('/rides/my/rides');
+  console.log('getMyRides response:', response.data);
+  return response;
+};
 
 export const updateProfile = (profileData) => api.put('/profile', profileData);
 
